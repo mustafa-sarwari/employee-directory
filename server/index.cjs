@@ -1,5 +1,6 @@
 const path = require("node:path");
 const { createApp, text, HttpError } = require("./http.cjs");
+const { employeesToCsv } = require("./csv.cjs");
 function email(value) {
   const result = text(value, "Email", 254);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result))
@@ -13,6 +14,20 @@ function buildServer(options = {}) {
     root: path.resolve(__dirname, "../build"),
     database:
       options.database || path.resolve(__dirname, "../.data/demo.sqlite"),
+    // Account-scoped CSV export of the signed-in user's directory.
+    extraRoute(req, res, url, context) {
+      if (url.pathname !== "/api/employees/export.csv" || req.method !== "GET")
+        return false;
+      const user = context.requireUser();
+      const csv = employeesToCsv(context.rowsFor("employees", user.id));
+      res.writeHead(200, {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="employees.csv"',
+        "Cache-Control": "no-store",
+      });
+      res.end(csv);
+      return true;
+    },
     allowedOrigins: [
       "http://localhost:3000",
       "http://localhost:5173",
@@ -37,8 +52,10 @@ function buildServer(options = {}) {
 }
 if (require.main === module) {
   const port = Number(process.env.PORT || 4000);
-  buildServer().listen(port, "127.0.0.1", () =>
-    console.log(`Demo server: http://localhost:${port}`),
+  // Loopback by default for local use; hosts such as Render set HOST=0.0.0.0.
+  const host = process.env.HOST || "127.0.0.1";
+  buildServer().listen(port, host, () =>
+    console.log(`Employee Directory listening on ${host}:${port}`),
   );
 }
 module.exports = { buildServer };
