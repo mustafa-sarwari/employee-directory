@@ -2,7 +2,7 @@
 
 A small employee directory that lets a signed-in user create, search, edit and remove stored profiles. The main React interface and the account workspace use the same employee API.
 
-**Demo status:** Local full-stack app; no cloud deployment required.
+**Live demo:** [employee-directory-ac4r.onrender.com](https://employee-directory-ac4r.onrender.com) — free-tier hosting, so the first load after inactivity can take up to a minute, and demo data resets when the instance restarts. Create your own account to try it.
 
 ![Main application interface](docs/screenshots/main.png)
 
@@ -21,6 +21,7 @@ React 19, React Router and Bootstrap, built with Create React App → Node.js 24
 - Editing uses PATCH on the existing employee ID instead of creating a duplicate.
 - The React screen searches names and roles; the workspace also exposes department and email fields.
 - The production server serves the React build and API from one origin. Development uses the declared proxy dependency.
+- `GET /api/employees/export.csv` exports the signed-in user's directory as RFC 4180 CSV with comma/quote/newline escaping and spreadsheet-formula protection.
 
 Accounts use salted scrypt password hashes and expiring HttpOnly sessions. The shared account/API foundation is reused across these portfolio applications; the domain behavior above is specific to this project.
 
