@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: employee-directory
+    runtime: node
+    plan: free
+    buildCommand: npm install --legacy-peer-deps && CI=false npm run build
+    startCommand: npm run start:api
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: NODE_VERSION
+        value: "24"
